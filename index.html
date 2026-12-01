@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مُختار العطور الذكي 🧴✨</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            color: #333;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #4a4a4a;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input, select, button {
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            font-size: 15px;
+            outline: none;
+        }
+
+        button {
+            background-color: #6c5ce7;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #5a4bcf;
+        }
+
+        .filter-group {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .pick-btn {
+            background-color: #00b894;
+            width: 100%;
+            font-size: 18px;
+            padding: 14px;
+        }
+
+        .pick-btn:hover {
+            background-color: #00a182;
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #ffeaa7;
+            font-size: 18px;
+            font-weight: bold;
+            display: none;
+            color: #d63031;
+        }
+
+        .perfume-list {
+            margin-top: 20px;
+            text-align: right;
+            max-height: 220px;
+            overflow-y: auto;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+
+        .search-input {
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            padding: 9px 12px;
+            font-size: 14px;
+        }
+
+        .perfume-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            font-size: 14px;
+            border-bottom: 1px dashed #eee;
+        }
+
+        .delete-btn {
+            background: #ff7675;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .delete-btn:hover {
+            background: #d63031;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🧴 مُختار العطور العشوائي</h1>
+
+    <!-- قسم إضافة العطور -->
+    <div class="input-group">
+        <input type="text" id="perfumeName" placeholder="اسم العطر (مثال: ديور سوڤاج)...">
+        <select id="perfumeType">
+            <option value="صيفي">☀️ صيفي</option>
+            <option value="شتوي">❄️ شتوي</option>
+        </select>
+        <button onclick="addPerfume()">إضافة العطر للقائمة</button>
+    </div>
+
+    <hr style="border: 0.5px solid #eee; margin: 20px 0;">
+
+    <!-- قسم الاختيار العشوائي -->
+    <div class="filter-group">
+        <h3>شنو تبي تتبخر اليوم؟</h3>
+        <select id="seasonFilter" style="width: 100%; margin-bottom: 10px;">
+            <option value="صيفي">☀️ صيفي</option>
+            <option value="شتوي">❄️ شتوي</option>
+        </select>
+        <button class="pick-btn" onclick="pickRandomPerfume()">اخترلي عطر!</button>
+    </div>
+
+    <!-- النتيجة -->
+    <div id="result" class="result-box"></div>
+
+    <!-- قائمة العطور المضافة -->
+    <div class="perfume-list">
+        <strong>قائمة عطورك المحفوظة:</strong>
+        <input type="text" id="searchPerfume" class="search-input" placeholder="ابحث عن عطر..." oninput="updateList()">
+        <div id="listItems"></div>
+    </div>
+</div>
+
+<script>
+    // استرجاع العطور المحفوظة من المتصفح عند فتح الصفحة
+    let perfumes = JSON.parse(localStorage.getItem('myPerfumes')) || [];
+
+    // عرض القائمة فور فتح الصفحة
+    updateList();
+
+    // إضافة عطر جديد وحفظه
+    function addPerfume() {
+        const nameInput = document.getElementById('perfumeName');
+        const typeInput = document.getElementById('perfumeType');
+
+        const name = nameInput.value.trim();
+        const type = typeInput.value;
+
+        if (name === "") {
+            alert("يرجى كتابة اسم العطر أولاً!");
+            return;
+        }
+
+        perfumes.push({ name: name, type: type });
+        saveData(); // حفظ بالذاكرة
+        nameInput.value = ""; 
+        updateList();
+    }
+
+    // حذف عطر من القائمة
+    function deletePerfume(index) {
+        perfumes.splice(index, 1);
+        saveData(); // حفظ التعديل بالذاكرة
+        updateList();
+    }
+
+    // حفظ البيانات في المتصفح (Local Storage)
+    function saveData() {
+        localStorage.setItem('myPerfumes', JSON.stringify(perfumes));
+    }
+
+    // تحديث القائمة المعروضة
+    function updateList() {
+        const listItems = document.getElementById('listItems');
+        const searchQuery = document.getElementById('searchPerfume').value.trim().toLowerCase();
+        listItems.innerHTML = "";
+
+        if (perfumes.length === 0) {
+            listItems.innerHTML = "<p style='color:#888; font-size:12px;'>لا توجد عطور محفوظة بعد.</p>";
+            return;
+        }
+
+        const matched = perfumes
+            .map((p, index) => ({ ...p, index }))
+            .filter(p => p.name.toLowerCase().includes(searchQuery));
+
+        if (matched.length === 0) {
+            listItems.innerHTML = "<p style='color:#888; font-size:12px;'>لا توجد نتائج مطابقة للبحث.</p>";
+            return;
+        }
+
+        matched.forEach(p => {
+            const icon = p.type === 'صيفي' ? '☀️' : '❄️';
+            listItems.innerHTML += `
+            <div class="perfume-item">
+                <span>${p.name} (${icon} ${p.type})</span>
+                <button class="delete-btn" onclick="deletePerfume(${p.index})">حذف</button>
+            </div>`;
+        });
+    }
+
+    // اختيار عطر عشوائي
+    function pickRandomPerfume() {
+        const selectedSeason = document.getElementById('seasonFilter').value;
+        const resultBox = document.getElementById('result');
+
+        const filtered = perfumes.filter(p => p.type === selectedSeason);
+
+        if (filtered.length === 0) {
+            resultBox.style.display = "block";
+            resultBox.style.backgroundColor = "#ff7675";
+            resultBox.style.color = "white";
+            resultBox.innerHTML = `ما عندك عطور ${selectedSeason}ة مضافة! ضيف عطر أولاً.`;
+            return;
+        }
+
+        const randomIndex = Math.floor(Math.random() * filtered.length);
+        const chosenPerfume = filtered[randomIndex];
+
+        resultBox.style.display = "block";
+        resultBox.style.backgroundColor = "#ffeaa7";
+        resultBox.style.color = "#d63031";
+        resultBox.innerHTML = `✨ عطر اليوم: <br><strong>${chosenPerfume.name}</strong> 🎯`;
+    }
+</script>
+
+</body>
+</html>
